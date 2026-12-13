@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b14">
+<title>Install Cluster on your iPhone</title>
+<style>
+@import url('https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5/index.css');
+:root{
+  --surface:#D9E4DD; --ink:#1C2A24; --ink-2:#55665E; --paper:#F4F7F3; --mark:#F7DB4A; --blue:#0A7AFF;
+  --font:"Schibsted Grotesk Variable","Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:var(--font);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased;
+  background:var(--surface) radial-gradient(ellipse 70% 60% at 62% 45%,#E4ECE7 0%,transparent 70%);
+}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+.app{
+  height:100dvh;display:flex;flex-direction:column;gap:14px;
+  padding:max(14px,env(safe-area-inset-top)) 18px max(10px,env(safe-area-inset-bottom));
+  max-width:1180px;margin:0 auto;
+}
+
+/* Header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wordmark{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
+.wordmark .wm-icon{width:26px;height:26px;border-radius:7px;overflow:hidden;flex:none}
+.wordmark svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round}
+.seg{position:relative;display:flex;border:1.5px solid var(--ink);border-radius:999px;padding:2px;flex:none}
+.seg-btn{position:relative;z-index:1;border:0;background:none;font-weight:600;font-size:14px;padding:7px 15px;border-radius:999px;cursor:pointer;transition:color .3s;color:var(--ink)}
+.seg-btn.active{color:var(--paper)}
+.seg-thumb{position:absolute;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);border-radius:999px;background:var(--ink);transition:transform .35s cubic-bezier(.3,1.2,.5,1)}
+.seg[data-active="chrome"] .seg-thumb{transform:translateX(100%)}
+
+/* Narration: a caption on the table, not a card */
+.narration{display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:14px;align-items:start}
+.num{font-size:68px;line-height:.8;font-weight:800;letter-spacing:-.06em;font-variant-numeric:tabular-nums;min-width:.62em;padding-top:2px}
+.num small{display:block;font-size:13px;line-height:1;font-weight:500;letter-spacing:0;color:var(--ink-2);margin-top:10px}
+.nar-body h2{font-size:22px;line-height:1.22;font-weight:680;letter-spacing:-.018em;text-wrap:balance}
+.nar-body p{font-size:15px;line-height:1.45;color:var(--ink-2);margin-top:6px;max-width:36ch;min-height:2.9em}
+.nar-body p b,.nar-body p em{color:var(--ink);font-style:normal;font-weight:600}
+.nar-body.swap{animation:swap .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-weight:750;padding:0 .22em;margin:0 -.04em;border-radius:3px;
+  background-image:linear-gradient(100deg,transparent 0,var(--mark) .3em,var(--mark) calc(100% - .3em),transparent 100%);
+  background-repeat:no-repeat;background-size:100% 78%;background-position:0 62%;
+}
+.nar-body.swap .chip{animation:mark .55s .3s cubic-bezier(.6,0,.3,1) both}
+@keyframes mark{from{background-size:0% 78%}to{background-size:100% 78%}}
+.chip svg{width:16px;height:16px}
+
+.controls{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.progress{flex:1;display:flex;gap:3px;margin-right:6px}
+.progress button{flex:1;height:22px;border:0;background:none;cursor:pointer;padding:0;position:relative}
+.progress button::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:rgba(28,42,36,.16);transition:background .3s}
+.progress button.done::before{background:var(--ink)}
+.progress button.cur::before{background:var(--ink);top:7px;height:8px;border-radius:4px}
+.icon-btn{width:38px;height:38px;flex:none;border-radius:50%;border:1.5px solid var(--ink);background:transparent;display:grid;place-items:center;cursor:pointer;transition:transform .15s,background .2s,color .2s}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn svg{width:17px;height:17px}
+.icon-btn.primary{background:var(--ink);color:var(--paper)}
+.icon-btn.on{background:var(--mark)}
+
+/* Stage */
+.stage{flex:1;min-height:0;position:relative;display:grid;place-items:center}
+.phone-wrap{position:relative}
+.phone-wrap::before{content:"";position:absolute;left:8%;right:8%;bottom:-2%;height:6%;border-radius:50%;background:rgba(28,42,36,.28);filter:blur(14px);z-index:-1}
+.nav-arrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;display:grid;place-items:center;cursor:pointer;transition:transform .15s,opacity .2s;z-index:5}
+.nav-arrow:active{transform:translateY(-50%) scale(.92)}
+.nav-arrow svg{width:20px;height:20px}
+.nav-arrow.prev{left:max(0px,calc(50% - var(--pw,300px)/2 - 66px))}.nav-arrow.next{right:max(0px,calc(50% - var(--pw,300px)/2 - 66px))}
+.nav-arrow:disabled{opacity:.25;cursor:default}
+
+.hint-foot{display:none;font-size:13.5px;line-height:1.55;color:var(--ink-2);max-width:40ch}
+
+@media (max-width:380px){.num{font-size:56px}.nar-body h2{font-size:20px}.seg-btn{padding:7px 12px}}
+@media (min-width:900px){
+  .app{display:grid;grid-template-columns:minmax(360px,460px) 1fr;grid-template-rows:auto 1fr auto;column-gap:56px;padding:34px 40px}
+  .top{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start;gap:28px}
+  .wordmark{font-size:17px}
+  .narration{grid-column:1;grid-row:2;align-self:center;grid-template-columns:1fr;row-gap:18px}
+  .num{font-size:150px}
+  .num small{font-size:15px;margin-top:16px}
+  .nar-body h2{font-size:34px}
+  .nar-body p{font-size:17px}
+  .stage{grid-column:2;grid-row:1/4}
+  .hint-foot{display:block;grid-column:1;grid-row:3}
+}
+@media (prefers-reduced-motion:reduce){.nar-body.swap,.nar-body.swap .chip{animation:none}}
+
+/* ============ PHONE (designed at 390×844, scaled by JS) ============ */
+.phone{
+  position:absolute;top:0;left:0;width:414px;height:868px;transform-origin:top left;
+  border-radius:66px;padding:12px;background:linear-gradient(145deg,#3a3d3b,#151716);
+  box-shadow:0 0 0 2px #3d403e inset,0 0 0 1px #0d0f0e,0 2px 3px rgba(28,42,36,.3),0 30px 60px -10px rgba(28,42,36,.35);
+}
+.phone::before,.phone::after{content:"";position:absolute;width:4px;border-radius:2px;background:#2a2a31}
+.phone::before{left:-4px;top:180px;height:64px;box-shadow:0 84px 0 #2a2a31}
+.phone::after{right:-4px;top:230px;height:100px}
+.screen{
+  position:relative;width:390px;height:844px;border-radius:54px;overflow:hidden;background:#000;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:#111;
+  isolation:isolate;
+}
+.screen *{transition-timing-function:cubic-bezier(.2,.8,.2,1)}
+.island{position:absolute;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;background:#000;border-radius:20px;z-index:80}
+.statusbar{position:absolute;top:0;left:0;right:0;height:54px;padding:18px 30px 0 44px;display:flex;justify-content:space-between;z-index:70;color:#111;transition:color .4s}
+.statusbar .time{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.sb-icons{display:flex;gap:6px;align-items:center;padding-top:2px}
+.sb-icons svg{fill:currentColor}
+.homebar{position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#111;z-index:90;transition:background .4s}
+.s-home .statusbar,.s-home .homebar{color:#fff}
+.s-home .homebar{background:#fff}
+
+.tappable{transition:transform .15s,opacity .15s,background .15s,box-shadow .3s}
+.pressed{transform:scale(.92);opacity:.65}
+.glow{box-shadow:0 0 0 3px rgba(10,122,255,.9),0 0 0 9px rgba(10,122,255,.2)!important;animation:glowp 1.2s ease-in-out infinite}
+@keyframes glowp{50%{box-shadow:0 0 0 3px rgba(10,122,255,.9),0 0 0 14px rgba(10,122,255,.06)!important}}
+
+/* ---- Website: Cluster app ---- */
+.site{position:absolute;inset:0;background:#eefaf1;overflow:hidden;transition:opacity .45s}
+.site-inner{position:absolute;left:0;right:0;bottom:0;top:54px;transition:top .3s}
+.b-chrome .site-inner{top:112px}
+.screen.s-standalone .site-inner{top:54px}
+.cl{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:#fff}
+.cl-map{position:absolute;left:0;right:0;top:0;height:300px;overflow:hidden}
+.cl-map-svg{position:absolute;inset:0;width:100%;height:100%}
+.cl-labels text{font-size:10.5px;fill:#5b5b5b;stroke:#f7f8f2;stroke-width:3px;paint-order:stroke;font-family:-apple-system,system-ui,sans-serif}
+.cl-park text{font-size:10.5px;fill:#3f8a3a;font-style:italic;stroke:#e7f1dc;stroke-width:3px;paint-order:stroke}
+.cl-pin{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;font-weight:700;color:#fff;font-size:12px}
+.cl-pin.r{width:27px;height:27px;background:#df4a3f;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.cl-pin.n{width:37px;height:37px;background:#121a2b;border:3.5px solid #df4a3f;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.cl-fab{position:absolute;right:15px;width:45px;height:45px;border-radius:14px;display:grid;place-items:center}
+.cl-fab svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cl-expand{top:169px;background:#121a2b;border:2px solid #2347c9}
+.cl-locate{top:223px;background:linear-gradient(#2f6bff,#1f4fe0);box-shadow:0 4px 12px rgba(31,79,224,.4)}
+.cl-sheet{position:absolute;left:0;right:0;top:289px;bottom:0;background:#0a0f1c;border-radius:24px 24px 0 0;padding:0 13px}
+.cl-sheet-top{height:31px;margin:0 -13px 13px;background:#0f1526;border-radius:24px 24px 0 0;border-bottom:1px solid #1d2437;position:relative}
+.cl-handle{position:absolute;left:50%;top:13px;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:#3a4255}
+.cl-pct{position:absolute;right:13px;top:5px;display:flex;align-items:center;gap:4px;padding:2px 9px;border:1px solid #2c3448;border-radius:10px;font:500 10px ui-monospace,Menlo,monospace;color:#cfd5e3}
+.cl-pct svg{width:10px;height:10px;stroke:#cfd5e3;fill:none;stroke-width:2.4}
+.cl-card{background:#111827;border:1px solid #232c40;border-radius:16px}
+.cl-list{display:flex;align-items:center;gap:10px;padding:12px}
+.cl-phone{width:34px;height:34px;flex:none;border-radius:50%;background:#132144;border:1px solid #23376b;display:grid;place-items:center}
+.cl-phone svg{width:15px;height:15px;stroke:#6f9bff;fill:none;stroke-width:1.9;stroke-linejoin:round}
+.cl-list-mid{flex:1;min-width:0}
+.cl-list-mid b{font-size:13.5px;letter-spacing:-.01em}
+.cl-agent{font-size:10.5px;color:#a3abbd;margin-top:3px;display:flex;align-items:center;gap:5px}
+.cl-count{font:600 9.5px ui-monospace,Menlo,monospace;color:#dfe4ee;border:1px solid #2c3448;border-radius:8px;padding:2px 6px}
+.cl-upd{font-size:9.5px;color:#a3abbd;margin-top:5px;line-height:1.35}
+.cl-upd em{color:#5b8dff;font-style:normal;font-weight:600}
+.cl-report{flex:none;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;border:1px solid #2c3448;border-radius:16px;padding:8px 11px;background:#141c2e}
+.cl-report svg{width:13px;height:13px;stroke:#6f9bff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cl-lose{margin-top:16px;padding:18px 19px 16px;border-radius:22px}
+.cl-lose-top{display:flex;justify-content:space-between;align-items:center}
+.cl-red-label{font-size:10px;font-weight:700;letter-spacing:.14em;color:#e5566a}
+.cl-contacted{background:#df2f3c;color:#fff;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:11px}
+.cl-big{font-size:40px;font-weight:800;letter-spacing:-.04em;margin-top:12px;line-height:1}
+.cl-sub{font-size:11.5px;color:#a3abbd;margin-top:9px}
+.cl-days{display:flex;justify-content:space-between;margin-top:18px;font-size:11px;color:#a3abbd}
+.cl-days b{color:#fff}
+.cl-segs{display:flex;gap:3px;margin-top:9px}
+.cl-segs i{flex:1;height:10px;border-radius:3px;background:#1b2234}
+.cl-segs i.d{background:#323c55}.cl-segs i.c{background:#5b9cff}
+.cl-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid #232c40;margin-top:16px;padding-top:16px}
+.cl-k{font-size:10.5px;color:#a3abbd;display:flex;align-items:center;gap:6px}
+.cl-k i{width:7px;height:7px;border-radius:50%}
+.cl-v{font-size:19px;font-weight:800;letter-spacing:-.03em;margin-top:8px}
+.cl-v.dim{color:#b8bfcf}
+.cl-s{font-size:9.5px;color:#8a93a8;margin-top:6px}
+.cl-filters{display:flex;gap:16px;margin-top:20px;font-size:11.5px;font-weight:600;color:#8a93a8;white-space:nowrap}
+.cl-filters span{padding:7px 12px;border-radius:16px}
+.cl-filters .on{background:#df2f3c;color:#fff}
+.cl-filters i{font-style:normal;margin-left:4px;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.2)}
+.cl-filters i.g{background:#163a26;color:#4ade80}
+.cl-tabs{position:absolute;left:12px;right:12px;bottom:17px;height:60px;border-radius:30px;display:flex;align-items:center;padding:0 4px;
+  background:linear-gradient(90deg,rgba(70,22,40,.88),rgba(22,26,42,.9) 45%);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.cl-tab{flex:1;height:52px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9.5px;color:#dfe3ec;position:relative}
+.cl-tab svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cl-tab.on{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);color:#6f9bff}
+.cl-badge{position:absolute;top:2px;left:55%;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#df2f3c;color:#fff;font-size:9.5px;font-weight:700;display:grid;place-items:center;border:1.5px solid #1a1f30}
+.cl-avatar{width:21px;height:21px;border-radius:50%;background:linear-gradient(135deg,#7a8aa8,#3f4b66);display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff}
+/* in a browser tab the browser's own toolbar covers the tab bar */
+.b-safari.in-browser .cl-tabs{bottom:92px}
+.b-chrome.in-browser .cl-tabs{bottom:96px}
+.homebar{mix-blend-mode:difference;background:#fff!important}
+
+/* ---- Safari UI (iOS 26 compact bar) ---- */
+.sf-bottom{position:absolute;left:12px;right:12px;bottom:28px;height:52px;display:flex;gap:8px;z-index:20;opacity:0;transform:translateY(20px);transition:opacity .35s,transform .35s;pointer-events:none}
+.b-safari.in-browser .sf-bottom{opacity:1;transform:none}
+.glass{background:rgba(255,255,255,.74);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 6px 22px rgba(0,0,0,.13),inset 0 0 0 .5px rgba(255,255,255,.8),0 0 0 .5px rgba(0,0,0,.06)}
+.sf-circle{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none}
+.sf-circle svg{width:22px;height:22px;stroke:#111;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sf-addr{flex:1;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500;color:#111;padding:0 16px}
+.sf-addr svg{width:17px;height:17px;stroke:#111;fill:none;stroke-width:2;flex:none}
+.sf-addr .u{flex:1;text-align:center}
+.dots{display:flex;gap:4px}.dots i{width:5px;height:5px;border-radius:50%;background:#111}
+
+.menu{position:absolute;right:12px;bottom:92px;width:252px;border-radius:28px;padding:8px;z-index:30;opacity:0;transform:scale(.4);transform-origin:calc(100% - 26px) 100%;transition:opacity .25s,transform .4s cubic-bezier(.3,1.3,.5,1);pointer-events:none;background:rgba(250,250,252,.92)}
+.s-menu .menu{opacity:1;transform:none}
+.mi{display:flex;align-items:center;justify-content:space-between;height:46px;padding:0 14px;font-size:16.5px;color:#111;border-radius:14px}
+.mi svg{width:21px;height:21px;stroke:#111;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mi + .mi{border-top:.5px solid rgba(0,0,0,.08)}
+.mi.pressed{transform:none;opacity:1;background:rgba(0,0,0,.08)}
+
+/* ---- Chrome UI ---- */
+.ch-top{position:absolute;top:0;left:0;right:0;height:112px;padding-top:56px;background:#fff;z-index:20;opacity:0;transition:opacity .35s;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.ch-bottom{position:absolute;left:0;right:0;bottom:0;height:86px;background:#fff;border-top:1px solid #e7e7ea;display:flex;justify-content:space-around;padding-top:12px;z-index:20;opacity:0;transition:opacity .35s}
+.b-chrome.in-browser .ch-top,.b-chrome.in-browser .ch-bottom{opacity:1}
+.omnibox{margin:0 12px;height:46px;border-radius:23px;background:#eef0f4;display:flex;align-items:center;padding:0 5px 0 15px;gap:10px;font-size:16px;color:#202124}
+.omnibox .u{flex:1;text-align:center}
+.omnibox svg{width:18px;height:18px;stroke:#444;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ob-share{width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+.ob-share svg{width:21px;height:21px;stroke:#1a73e8}
+.ch-bottom svg{width:24px;height:24px;stroke:#3c4043;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ch-bottom .tabs{width:22px;height:22px;border:2.2px solid #3c4043;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#3c4043;margin-top:1px}
+.ch-bottom .dis{opacity:.35}
+
+/* ---- Dim ---- */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.32);opacity:0;transition:opacity .4s;z-index:25;pointer-events:none}
+.s-menu .dim{opacity:.25}
+.s-share .dim,.s-shareScrolled .dim,.s-addSheet .dim{opacity:1}
+
+/* ---- Share sheet ---- */
+.sheet{position:absolute;left:6px;right:6px;bottom:6px;top:318px;background:#f2f2f7;border-radius:46px 46px 48px 48px;z-index:40;transform:translateY(110%);transition:transform .55s cubic-bezier(.2,.9,.25,1);overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.15)}
+.s-share .sheet,.s-shareScrolled .sheet{transform:none}
+.grabber{position:absolute;top:7px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:#c7c7cc}
+.sheet-head{display:flex;align-items:center;gap:12px;padding:24px 20px 14px}
+.sh-icon{width:50px;height:50px;border-radius:12px;overflow:hidden;flex:none}
+.sh-meta{flex:1;min-width:0}
+.sh-meta b{display:block;font-size:16px}
+.sh-meta span{font-size:13px;color:#8a8a8e}
+.sh-meta span em{color:#007aff;font-style:normal}
+.sh-close{width:32px;height:32px;border-radius:50%;background:#e3e3e8;display:grid;place-items:center}
+.sh-close svg{width:13px;height:13px;stroke:#6b6b70;stroke-width:3;stroke-linecap:round}
+.sheet-scrollarea{position:absolute;top:90px;left:0;right:0;bottom:0;overflow:hidden}
+.sheet-list{position:relative;padding:0 16px 40px;transition:transform .9s cubic-bezier(.35,.1,.2,1)}
+.s-shareScrolled .sheet-list{transform:translateY(calc(var(--scrollY,300px) * -1))}
+.people,.apps{display:flex;gap:12px;padding:6px 2px 14px;overflow:hidden;border-bottom:.5px solid #d6d6db}
+.apps{padding-top:14px;border-bottom:0}
+.pp,.ap{width:64px;flex:none;text-align:center;font-size:11.5px;color:#333}
+.pp .av{width:62px;height:62px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;color:#fff;font-weight:600;font-size:22px}
+.ap .ai{width:62px;height:62px;border-radius:15px;margin:0 auto 6px;display:grid;place-items:center}
+.ap .ai svg,.pp .av svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.group{background:#fff;border-radius:14px;margin-top:14px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;font-size:16.5px;color:#111}
+.row + .row{border-top:.5px solid #e0e0e5}
+.row svg{width:23px;height:23px;stroke:#1c1c1e;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.row.pressed{transform:none;opacity:1;background:#dcdce1}
+
+/* ---- Add to Home Screen sheet ---- */
+.addsheet{position:absolute;left:0;right:0;top:58px;bottom:0;background:#f2f2f7;border-radius:42px 42px 0 0;z-index:45;transform:translateY(105%);transition:transform .55s cubic-bezier(.2,.9,.25,1);box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+.s-addSheet .addsheet{transform:none}
+.as-nav{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.as-nav b{font-size:17px}
+.as-x{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+.as-x svg{width:15px;height:15px;stroke:#111;stroke-width:2.6;stroke-linecap:round}
+.as-add{padding:11px 20px;border-radius:22px;background:#0a84ff;color:#fff;font-weight:700;font-size:16px;box-shadow:0 4px 12px rgba(10,132,255,.35)}
+.as-card{background:#fff;border-radius:16px;margin:6px 16px 0;overflow:hidden}
+.as-row1{display:flex;gap:14px;padding:14px 16px;align-items:center}
+.as-icon{width:64px;height:64px;border-radius:15px;overflow:hidden;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.as-fields{flex:1;min-width:0}
+.as-input{font-size:17px;padding:6px 0 9px;border-bottom:.5px solid #d8d8dd;display:flex;align-items:center}
+.caret{display:inline-block;width:2px;height:21px;background:#0a84ff;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.as-url{font-size:13px;color:#8a8a8e;padding-top:7px}
+.as-row2{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:.5px solid #e0e0e5;font-size:16.5px}
+.toggle{width:62px;height:28px;border-radius:15px;background:#34c759;position:relative;flex:none}
+.toggle i{position:absolute;top:2px;right:2px;width:38px;height:24px;border-radius:13px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+.as-foot{font-size:13px;color:#8a8a8e;padding:10px 32px;line-height:1.4}
+.keyboard{position:absolute;left:0;right:0;bottom:0;height:292px;background:#d2d4da;padding:10px 4px 0;border-radius:0}
+.kb-row{display:flex;justify-content:center;gap:6px;margin-bottom:11px}
+.key{height:44px;flex:0 0 33px;background:#fff;border-radius:7px;display:grid;place-items:center;font-size:21px;color:#111;box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.key.fn{background:#adb1bb;flex:0 0 44px;font-size:15px}
+.key.space{flex:1;font-size:15px}
+.key.done{flex:0 0 88px;background:#0a84ff;color:#fff;font-size:15px;font-weight:600}
+
+/* ---- Home screen ---- */
+.home{position:absolute;inset:0;z-index:50;opacity:0;transform:scale(1.08);transition:opacity .5s,transform .6s;pointer-events:none;
+  background:
+   radial-gradient(70% 50% at 20% 15%,#ff8ac8 0%,transparent 60%),
+   radial-gradient(60% 50% at 85% 35%,#7b6bff 0%,transparent 60%),
+   radial-gradient(80% 60% at 40% 95%,#2d9cff 0%,transparent 60%),
+   linear-gradient(160deg,#3a1d6e,#1b1446 60%,#0d1c4a);
+}
+.s-home .home{opacity:1;transform:none}
+.home-grid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:22px;padding:74px 22px 0}
+.hi{text-align:center;font-size:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);font-weight:500}
+.hi .ic{width:64px;height:64px;border-radius:15px;margin:0 auto 6px;display:grid;place-items:center;overflow:hidden;position:relative;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.hi .ic svg{width:36px;height:36px}
+.s-home #newIcon{animation:pop .9s .5s cubic-bezier(.3,1.6,.5,1) both}
+#newIcon .ic{overflow:visible}
+#newIcon .ic .lg{width:100%;height:100%;border-radius:15px;overflow:hidden}
+#newIcon .ic .lg svg{width:100%;height:100%}
+#newIcon .ic::after{content:"";position:absolute;inset:-6px;border-radius:20px;border:2.5px solid rgba(255,255,255,.9);opacity:0}
+.s-home #newIcon .ic::after{animation:ring 1.6s 1.3s ease-out 2}
+@keyframes pop{0%{opacity:0;transform:scale(.2)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes ring{0%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
+.home-search{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);padding:7px 16px;border-radius:16px;background:rgba(255,255,255,.22);backdrop-filter:blur(10px);color:#fff;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+.home-search svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2.6}
+.dock{position:absolute;left:12px;right:12px;bottom:20px;height:96px;border-radius:38px;background:rgba(255,255,255,.22);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);display:flex;justify-content:space-around;align-items:center;padding:0 8px}
+.dock .ic{width:64px;height:64px;border-radius:15px;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.dock .ic svg{width:34px;height:34px}
+
+/* standalone launch */
+.s-home .site{opacity:0}
+.s-standalone .site{animation:launch .6s cubic-bezier(.2,.85,.25,1) both;z-index:55}
+@keyframes launch{from{transform:scale(.16);opacity:0;border-radius:80px}to{transform:none;opacity:1;border-radius:54px}}
+
+/* ---- Finger ---- */
+.finger{position:absolute;left:195px;top:700px;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;z-index:100;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.75),rgba(200,200,215,.45));border:2.5px solid #fff;
+  box-shadow:0 6px 20px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.15);opacity:0;
+  transition:left .75s cubic-bezier(.5,0,.2,1),top .75s cubic-bezier(.5,0,.2,1),opacity .3s,transform .2s}
+.finger.show{opacity:1}
+.finger.hover::before{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid rgba(10,122,255,.85);animation:halo 1.2s ease-out infinite}
+@keyframes halo{from{transform:scale(.7);opacity:1}to{transform:scale(1.4);opacity:0}}
+.finger.tap{transform:scale(.78)}
+.finger .ripple{position:absolute;inset:0;border-radius:50%;background:rgba(10,122,255,.45);opacity:0}
+.finger.tap .ripple{animation:ripple .6s ease-out}
+@keyframes ripple{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(2.6)}}
+.finger.swipe{transition:left .9s cubic-bezier(.35,.1,.2,1),top .9s cubic-bezier(.35,.1,.2,1),opacity .3s,transform .2s}
+
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="wordmark">
+      <span class="wm-icon logo-slot"></span>
+      Install Cluster on iPhone
+    </div>
+    <div class="seg" id="seg" data-active="safari" role="tablist" aria-label="Choose browser">
+      <span class="seg-thumb"></span>
+      <button class="seg-btn active" data-browser="safari" role="tab" aria-selected="true">Safari</button>
+      <button class="seg-btn" data-browser="chrome" role="tab" aria-selected="false">Chrome</button>
+    </div>
+  </header>
+
+  <section class="narration" aria-live="polite">
+    <div class="num" id="num">1<small id="of">of 9</small></div>
+    <div class="nar-body" id="narBody">
+      <h2 id="narTitle"></h2>
+      <p id="narText"></p>
+    </div>
+    <div class="controls">
+      <div class="progress" id="progress"></div>
+      <button class="icon-btn" id="voiceBtn" aria-label="Read steps aloud" title="Read steps aloud">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="vwave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      </button>
+      <button class="icon-btn" id="replayBtn" aria-label="Start over" title="Start over">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+      <button class="icon-btn primary" id="playBtn" aria-label="Pause" title="Play or pause"></button>
+    </div>
+  </section>
+
+  <p class="hint-foot">These are the iOS 26 steps. On iOS 18 and earlier, Safari's Share button sits right in the bottom toolbar, so you can skip the ••• menu. Chrome needs iOS 16.4 or later. Use the arrow keys or swipe across the phone to move between steps.</p>
+
+  <main class="stage" id="stage">
+    <button class="nav-arrow prev" id="prevBtn" aria-label="Previous step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+    <div class="phone-wrap" id="phoneWrap">
+      <div class="phone" id="phone">
+        <div class="screen b-safari s-page in-browser" id="screen">
+          <div class="island"></div>
+          <div class="statusbar">
+            <span class="time">9:41</span>
+            <span class="sb-icons">
+              <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+              <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.2c2.4 0 4.6.9 6.2 2.5l1.1-1.1A10.3 10.3 0 0 0 8 .6 10.3 10.3 0 0 0 .7 3.6l1.1 1.1A8.7 8.7 0 0 1 8 2.2zm0 3.4c1.5 0 2.9.6 3.9 1.6L13 6.1a7 7 0 0 0-10 0l1.1 1.1c1-1 2.4-1.6 3.9-1.6zm0 3.4c.6 0 1.1.2 1.5.6L8 11.1 6.5 9.6c.4-.4.9-.6 1.5-.6z"/></svg>
+              <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" opacity=".4"/></svg>
+            </span>
+          </div>
+
+          <!-- Website: Cluster app -->
+          <div class="site" id="site">
+            <div class="site-inner cl">
+              <div class="cl-map">
+                <svg class="cl-map-svg" viewBox="0 0 390 289" preserveAspectRatio="xMidYMid slice">
+  <rect width="390" height="289" fill="#eef1e6"/>
+  <path d="M95 118 C120 105 160 112 172 140 C182 165 165 196 135 200 C110 203 92 180 88 158 Z" fill="#d5e8c4" opacity=".9"/>
+  <path d="M300 60 C320 55 345 70 340 90 C330 105 305 100 298 85 Z" fill="#dcebd0"/>
+  <path d="M0 214 C60 210 110 222 150 238 C185 252 200 262 230 270 C255 278 270 285 290 289" fill="none" stroke="#a9c8e8" stroke-width="2.5"/>
+  <g fill="none" stroke="#c9c6be" stroke-width=".8">
+    <path d="M0 60 L80 70 L130 60 L200 75 L260 60 L390 70"/><path d="M20 0 L60 90 L90 150 L70 230 L80 289"/>
+    <path d="M150 0 L160 60 L150 120 L170 180 L160 289"/><path d="M0 170 L60 175 L140 160 L220 190 L390 200"/>
+    <path d="M330 0 L320 80 L345 140 L330 289"/><path d="M0 250 L100 245 L180 280"/><path d="M220 0 L235 100 L215 180 L240 289"/>
+  </g>
+  <g fill="none" stroke="#b9a3d3" stroke-width="1" stroke-dasharray="4 3" opacity=".8"><path d="M0 95 C70 80 120 110 190 95 C240 85 280 110 390 100"/><path d="M180 289 C190 230 230 200 260 170 C285 140 330 165 390 150"/></g>
+  <g fill="none" stroke-linecap="round">
+    <path d="M0 152 C60 160 110 182 165 205 C200 220 225 232 250 240" stroke="#e8909f" stroke-width="2.6"/>
+    <path d="M190 260 C185 215 205 180 250 160 C290 145 340 150 390 162" stroke="#e8909f" stroke-width="2.6"/>
+    <path d="M390 228 C350 210 315 185 300 160 C285 120 272 80 255 0" stroke="#e8909f" stroke-width="2.6"/>
+    <path d="M120 55 C150 80 175 100 205 125 C230 145 245 160 260 175" stroke="#f2b48a" stroke-width="2"/>
+    <path d="M60 289 C90 240 115 215 128 190 C140 160 165 140 205 125" stroke="#f2b48a" stroke-width="1.8"/>
+    <path d="M290 0 C295 40 300 80 292 120 C285 160 300 200 320 289" stroke="#f2b48a" stroke-width="1.8"/>
+    <path d="M0 110 C40 115 70 125 100 140" stroke="#f7d9a0" stroke-width="1.6"/>
+    <path d="M210 289 C230 260 270 240 330 235 L390 236" stroke="#f7d9a0" stroke-width="1.6"/>
+    <path d="M200 0 C210 40 230 80 250 105 C270 125 300 130 340 125" stroke="#f7d9a0" stroke-width="1.5"/>
+  </g>
+  <g class="cl-labels"><text x="100" y="16">Winslow</text><text x="176" y="31">Leighton Buzzard</text><text x="333" y="39">Stevenage</text><text x="262" y="52">Luton</text><text x="330" y="86">Welwyn Garden</text><text x="332" y="98">City</text><text x="176" y="100">Tring</text><text x="148" y="114">Wendover</text><text x="204" y="118">Berkhamsted</text><text x="290" y="121">St Albans</text><text x="68" y="124">Thame</text><text x="118" y="138">Princes Risborough</text><text x="236" y="143">Kings Langley</text><text x="345" y="152">Potters Bar</text><text x="58" y="181">Watlington</text><text x="128" y="186">High Wycombe</text><text x="310" y="196">Edgware</text><text x="136" y="220">Marlow</text><text x="213" y="212">Gerrards Cross</text><text x="288" y="215">Harrow</text><text x="238" y="236">Uxbridge</text><text x="308" y="231">Wembley</text><text x="199" y="254">Slough</text><text x="300" y="253">Ealing</text><text x="193" y="271">Windsor</text></g>
+  <g class="cl-park"><text x="146" y="151">Chilterns</text><text x="140" y="164">National</text><text x="136" y="177">Landscape</text></g>
+</svg>
+                <div class="cl-pin r" style="left:245px;top:36px">9</div><div class="cl-pin r" style="left:108px;top:74px">3</div><div class="cl-pin n" style="left:124px;top:85px">5</div><div class="cl-pin r" style="left:255px;top:105px">6</div><div class="cl-pin r" style="left:241px;top:120px">9</div><div class="cl-pin n" style="left:195px;top:152px">4</div><div class="cl-pin n" style="left:209px;top:167px">2</div><div class="cl-pin n" style="left:269px;top:161px">5</div><div class="cl-pin r" style="left:145px;top:184px">7</div><div class="cl-pin r" style="left:269px;top:272px">10</div>
+                <div class="cl-fab cl-expand"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/></svg></div>
+                <div class="cl-fab cl-locate"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="#fff"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div>
+              </div>
+              <div class="cl-sheet">
+                <div class="cl-sheet-top"><span class="cl-handle"></span><span class="cl-pct">60% <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
+                <div class="cl-card cl-list">
+                  <div class="cl-phone"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/></svg></div>
+                  <div class="cl-list-mid">
+                    <b>AB Call List</b>
+                    <div class="cl-agent">BDE Agent <span class="cl-count">130</span></div>
+                    <div class="cl-upd">Contacts updated 14 Dec 2026 · <em>Update</em></div>
+                  </div>
+                  <div class="cl-report"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>New AB Report</div>
+                </div>
+                <div class="cl-card cl-lose">
+                  <div class="cl-lose-top"><span class="cl-red-label">LOSING THIS MONTH</span><span class="cl-contacted">0 contacted</span></div>
+                  <div class="cl-big">£550</div>
+                  <div class="cl-sub">22 businesses must qualify by 24 Dec</div>
+                  <div class="cl-days"><b>Day 20 of 30</b><span>10 days left</span></div>
+                  <div class="cl-segs"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+                  <div class="cl-cols">
+                    <div><div class="cl-k"><i style="background:#f5c242"></i>Will lose next month</div><div class="cl-v">£400</div><div class="cl-s">16 · 25 Dec – 24 Jan</div></div>
+                    <div><div class="cl-k"><i style="background:#6b7590"></i>Lost last month</div><div class="cl-v dim">£2,905</div><div class="cl-s">134 · 25 Oct – 24 Nov</div></div>
+                  </div>
+                </div>
+                <div class="cl-filters"><span class="on">Losing this month <i>22</i></span><span>Could earn more <i class="g">0</i></span><span>Added today</span></div>
+              </div>
+              <div class="cl-tabs">
+                <div class="cl-tab"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Map</div>
+                <div class="cl-tab"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5"/></svg>Day plan</div>
+                <div class="cl-tab on"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/></svg>Call<b class="cl-badge">22</b></div>
+                <div class="cl-tab"><svg viewBox="0 0 24 24"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M10 7v10" stroke-dasharray="2 2"/></svg>Codes<b class="cl-badge">1</b></div>
+                <div class="cl-tab"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Admin</div>
+                <div class="cl-tab"><span class="cl-avatar">A</span>Settings</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chrome UI -->
+          <div class="ch-top">
+            <div class="omnibox">
+              <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+              <span class="u app-url"></span>
+              <span class="ob-share tappable" id="chShare"><svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg></span>
+            </div>
+          </div>
+          <div class="ch-bottom">
+            <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            <svg viewBox="0 0 24 24" class="dis"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="tabs">1</span>
+            <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="#3c4043"/><circle cx="12" cy="12" r="1.3" fill="#3c4043"/><circle cx="19" cy="12" r="1.3" fill="#3c4043"/></svg>
+          </div>
+
+          <!-- Safari UI -->
+          <div class="sf-bottom">
+            <div class="sf-circle glass"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></div>
+            <div class="sf-addr glass" id="sfAddr">
+              <svg viewBox="0 0 24 24" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+              <span class="u app-url"></span>
+              <svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+            </div>
+            <div class="sf-circle glass tappable" id="sfMore"><span class="dots"><i></i><i></i><i></i></span></div>
+          </div>
+
+          <div class="dim"></div>
+
+          <div class="menu glass" id="sfMenu"></div>
+
+          <!-- Share sheet -->
+          <div class="sheet" id="sheet">
+            <div class="grabber"></div>
+            <div class="sheet-head">
+              <div class="sh-icon logo-slot"></div>
+              <div class="sh-meta"><b>Cluster</b><span><span class="app-url"></span> · <em>Options ›</em></span></div>
+              <div class="sh-close"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12"/></svg></div>
+            </div>
+            <div class="sheet-scrollarea" id="sheetArea">
+              <div class="sheet-list" id="sheetList">
+                <div class="people" id="people"></div>
+                <div class="apps" id="apps"></div>
+                <div class="group" id="g1"></div>
+                <div class="group" id="g2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add to Home Screen sheet -->
+          <div class="addsheet" id="addSheet">
+            <div class="as-nav">
+              <div class="as-x glass"><svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2 2 14"/></svg></div>
+              <b>Add to Home Screen</b>
+              <div class="as-add tappable" id="addBtn">Add</div>
+            </div>
+            <div class="as-card">
+              <div class="as-row1">
+                <div class="as-icon logo-slot"></div>
+                <div class="as-fields">
+                  <div class="as-input">Cluster<span class="caret"></span></div>
+                  <div class="as-url">https://<span class="app-url"></span>/</div>
+                </div>
+              </div>
+              <div class="as-row2 tappable" id="webAppRow"><span>Open as Web App</span><div class="toggle"><i></i></div></div>
+            </div>
+            <p class="as-foot">An icon will be added to your Home Screen so you can quickly access this website.</p>
+            <div class="keyboard" id="keyboard"></div>
+          </div>
+
+          <!-- Home screen -->
+          <div class="home" id="home">
+            <div class="home-grid" id="homeGrid"></div>
+            <div class="home-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>Search</div>
+            <div class="dock" id="dock"></div>
+          </div>
+
+          <div class="homebar"></div>
+          <div class="finger" id="finger"><div class="ripple"></div></div>
+        </div>
+      </div>
+    </div>
+    <button class="nav-arrow next" id="nextBtn" aria-label="Next step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+  </main>
+</div>
+
+<script>
+(() => {
+/* ---------- Assets ---------- */
+const APP_URL = 'cluster.app'; // ← change to your real Cluster address
+document.querySelectorAll('.app-url').forEach(e => e.textContent = APP_URL);
+const LOGO = `<svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block"><defs><linearGradient id="ciBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18203a"/><stop offset="1" stop-color="#0c1224"/></linearGradient><linearGradient id="ciSide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f07a22"/><stop offset="1" stop-color="#b84812"/></linearGradient><linearGradient id="ciFace" x1=".1" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffb24d"/><stop offset=".55" stop-color="#ff8a2a"/><stop offset="1" stop-color="#ef6a1c"/></linearGradient><radialGradient id="ciShade" cx=".3" cy=".25" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="ciGlass" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#e6d2ff" stop-opacity=".9"/><stop offset=".5" stop-color="#b98cff" stop-opacity=".82"/><stop offset="1" stop-color="#9a5cff" stop-opacity=".95"/></linearGradient><linearGradient id="ciRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient><filter id="ciSh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="1.5" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".5"/></filter><filter id="ciBlur"><feGaussianBlur stdDeviation="1.2"/></filter><filter id="ciBlur2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs><rect width="100" height="100" fill="url(#ciBg)"/><g transform="translate(46 50) rotate(12) scale(1.32 1.55)" filter="url(#ciSh)"><path d="M0 24 C-4 16 -16 6 -16 -6 A16 16 0 1 1 16 -6 C16 6 4 16 0 24 Z" transform="translate(-3.6 -1.2)" fill="url(#ciSide)"/><path d="M0 24 C-4 16 -16 6 -16 -6 A16 16 0 1 1 16 -6 C16 6 4 16 0 24 Z" transform="translate(-3.00 -1.00)" fill="url(#ciSide)"/><path d="M0 24 C-4 16 -16 6 -16 -6 A16 16 0 1 1 16 -6 C16 6 4 16 0 24 Z" transform="translate(-2.40 -0.80)" fill="url(#ciSide)"/><path d="M0 24 C-4 16 -16 6 -16 -6 A16 16 0 1 1 16 -6 C16 6 4 16 0 24 Z" transform="translate(-1.80 -0.60)" fill="url(#ciSide)"/><path d="M0 24 C-4 16 -16 6 -16 -6 A16 16 0 1 1 16 -6 C16 6 4 16 0 24 Z" transform="translate(-1.20 -0.40)" fill="url(#ciSide)"/><path d="M0 24 C-4 16 -16 6 -16 -6 A16 16 0 1 1 16 -6 C16 6 4 16 0 24 Z" transform="translate(-0.60 -0.20)" fill="url(#ciSide)"/><path d="M0 24 C-4 16 -16 6 -16 -6 A16 16 0 1 1 16 -6 C16 6 4 16 0 24 Z" fill="url(#ciFace)"/><path d="M0 24 C-4 16 -16 6 -16 -6 A16 16 0 1 1 16 -6 C16 6 4 16 0 24 Z" fill="url(#ciShade)"/></g><g transform="translate(57 47) rotate(12)"><rect x="-15" y="-25" width="30" height="47" rx="15" fill="#5a2a14" opacity=".4" filter="url(#ciBlur)" transform="translate(-3 2)"/><rect x="-15" y="-25" width="30" height="47" rx="15" fill="url(#ciGlass)"/><ellipse cx="-1" cy="-4" rx="9" ry="13" fill="#ff8fb8" opacity=".55" filter="url(#ciBlur2)"/><rect x="-15" y="-25" width="30" height="47" rx="15" fill="none" stroke="url(#ciRim)" stroke-width=".8"/><path d="M-11 -14 C-9 -21 -2 -23 4 -22" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg>`;
+document.querySelectorAll('.logo-slot').forEach(e => e.innerHTML = LOGO);
+
+const I = {
+  share:`<path d="M12 15V3M8 7l4-4 4 4"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/>`,
+  copy:`<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>`,
+  glasses:`<circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3M3.5 14 5 8M20.5 14 19 8"/>`,
+  book:`<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5v13"/>`,
+  star:`<path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>`,
+  search:`<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>`,
+  plusSq:`<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>`,
+  markup:`<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>`,
+  print:`<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 14h10v6H7z"/>`,
+  qr:`<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>`,
+  devices:`<rect x="3" y="5" width="13" height="10" rx="1.5"/><path d="M2 18h15"/><rect x="17" y="9" width="5" height="10" rx="1.2"/>`,
+  plus:`<path d="M12 5v14M5 12h14"/>`,
+  hand:`<path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1.5-5.5-4L4 13a1.5 1.5 0 0 1 2.5-1.5L8 13"/>`,
+};
+const svg = (k) => `<svg viewBox="0 0 24 24">${I[k]}</svg>`;
+
+/* Safari ••• menu */
+const MENU = [['Share','share',true],['Add Bookmark','book'],['Add to Favorites','star'],['Add to Reading List','glasses'],['Find on Page','search'],['New Tab','plus'],['New Private Tab','hand']];
+document.getElementById('sfMenu').innerHTML = MENU.map(([t,ic,id]) =>
+  `<div class="mi tappable"${id?' id="sfMenuShare"':''}><span>${t}</span>${svg(ic)}</div>`).join('');
+
+/* Share sheet content */
+const PEOPLE = [['AirDrop','radial-gradient(circle,#5ac8fa,#007aff)','air'],['Mia','linear-gradient(135deg,#ffb36b,#ff6a88)','M'],['Leo','linear-gradient(135deg,#7bd88f,#2fb380)','L'],['Ava','linear-gradient(135deg,#a18cff,#6b5bff)','A'],['Sam','linear-gradient(135deg,#6bd3ff,#3a8bff)','S']];
+document.getElementById('people').innerHTML = PEOPLE.map(([n,bg,c]) => `<div class="pp"><div class="av" style="background:${bg}">${c==='air'
+  ? '<svg viewBox="0 0 24 24"><path d="M7 17a7 7 0 1 1 10 0M9.5 14.5a3.5 3.5 0 1 1 5 0"/><path d="M12 13v8" /></svg>' : c}</div>${n}</div>`).join('');
+const APPS = [['Messages','linear-gradient(#6ee96e,#1fc93b)','<path d="M12 4c-4.7 0-8.5 3.1-8.5 7 0 2.2 1.2 4.2 3.2 5.5L6 20l4-2c.6.1 1.3.2 2 .2 4.7 0 8.5-3.1 8.5-7S16.7 4 12 4z"/>'],
+  ['Mail','linear-gradient(#5ac8fa,#1a82fb)','<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="m4 7 8 6 8-6"/>'],
+  ['Notes','linear-gradient(#ffe066,#ffcc00)','<path d="M7 8h10M7 12h10M7 16h6" stroke="#8a6d00"/>'],
+  ['Reminders','linear-gradient(#ff9f6b,#ff6b6b)','<circle cx="7" cy="8" r="1.5"/><circle cx="7" cy="16" r="1.5"/><path d="M11 8h7M11 16h7"/>'],
+  ['Files','linear-gradient(#7ab8ff,#2f7dfb)','<path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>']];
+document.getElementById('apps').innerHTML = APPS.map(([n,bg,g]) => `<div class="ap"><div class="ai" style="background:${bg}"><svg viewBox="0 0 24 24">${g}</svg></div>${n}</div>`).join('');
+
+const GROUPS = {
+  safari: [[['Copy','copy'],['Add to Reading List','glasses'],['Add Bookmark','book'],['Add to Favorites','star']],
+           [['Find on Page','search'],['Add to Home Screen','plusSq',1],['Markup','markup'],['Print','print']]],
+  chrome: [[['Copy','copy'],['Create a QR Code','qr'],['Send to Your Devices','devices'],['Print','print']],
+           [['Find in Page','search'],['Add to Home Screen','plusSq',1],['Add to Reading List','glasses'],['Markup','markup']]],
+};
+function buildSheet(b){
+  ['g1','g2'].forEach((g,gi) => document.getElementById(g).innerHTML =
+    GROUPS[b][gi].map(([t,ic,a]) => `<div class="row tappable"${a?' id="a2hsRow"':''}><span>${t}</span>${svg(ic)}</div>`).join(''));
+  requestAnimationFrame(() => {
+    const row = document.getElementById('a2hsRow'), area = document.getElementById('sheetArea');
+    const y = row.offsetTop + row.offsetHeight - (area.clientHeight - 120);
+    document.getElementById('sheetList').style.setProperty('--scrollY', Math.max(0,y) + 'px');
+  });
+}
+
+/* Keyboard */
+(function(){
+  const rows = ['qwertyuiop','asdfghjkl','zxcvbnm'];
+  let h = rows.map((r,i) => `<div class="kb-row">${i===2?'<div class="key fn">⇧</div>':''}${[...r].map(c=>`<div class="key">${c}</div>`).join('')}${i===2?'<div class="key fn">⌫</div>':''}</div>`).join('');
+  h += `<div class="kb-row"><div class="key fn">123</div><div class="key fn">☺</div><div class="key space">space</div><div class="key done">done</div></div>`;
+  document.getElementById('keyboard').innerHTML = h;
+})();
+
+/* Home screen */
+const W = 'fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+const HOME = [
+  ['Calendar','#fff',`<svg viewBox="0 0 36 36"><text x="18" y="11" text-anchor="middle" font-size="8" font-weight="700" fill="#ff3b30">SUN</text><text x="18" y="31" text-anchor="middle" font-size="20" font-weight="300" fill="#111">13</text></svg>`],
+  ['Photos','#fff',`<svg viewBox="0 0 36 36">${['#ff9f0a','#ffd60a','#30d158','#64d2ff','#0a84ff','#bf5af2','#ff375f','#ff6b3d'].map((c,i)=>`<ellipse cx="18" cy="10" rx="4.5" ry="8" fill="${c}" opacity=".85" transform="rotate(${i*45} 18 18)"/>`).join('')}</svg>`],
+  ['Camera','linear-gradient(#e5e5ea,#a1a1a8)',`<svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.8"><rect x="3" y="7" width="18" height="12" rx="2.5"/><circle cx="12" cy="13" r="3.5"/><path d="M9 7l1.5-2h3L15 7"/></svg>`],
+  ['Weather','linear-gradient(#4aa8ff,#1c6ff0)',`<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4" fill="#ffd60a"/><path d="M8 19h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.5 1.5A2.8 2.8 0 0 0 8 19z" fill="#fff"/></svg>`],
+  ['Clock','#111',`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#fff"/><path d="M12 6v6l4 2" stroke="#111" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M12 12 8 15" stroke="#ff9500" stroke-width="1.2"/></svg>`],
+  ['Maps','linear-gradient(#bff0c4,#86d99a)',`<svg viewBox="0 0 24 24"><path d="M3 18 21 6" stroke="#fff" stroke-width="3.5"/><path d="M3 18 21 6" stroke="#ffcc00" stroke-width="1.2" stroke-dasharray="2 2"/><circle cx="15" cy="9" r="3" fill="#ff3b30"/></svg>`],
+  ['Music','linear-gradient(#ff6b81,#fc3c44)',`<svg viewBox="0 0 24 24" ${W}><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.2" fill="#fff"/><circle cx="17" cy="16" r="2.2" fill="#fff"/></svg>`],
+  ['Files','#fff',`<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4.5l2 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#1a82fb"/></svg>`],
+  ['Wallet','#111',`<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="5" rx="1.5" fill="#30d158"/><rect x="3" y="8" width="18" height="5" rx="1.5" fill="#ffcc00"/><rect x="3" y="11" width="18" height="5" rx="1.5" fill="#ff6b3d"/><rect x="3" y="14" width="18" height="6" rx="1.5" fill="#d1d1d6"/></svg>`],
+  ['Health','#fff',`<svg viewBox="0 0 24 24"><path d="M12 20s-8-4.7-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.3 12 20 12 20z" fill="#ff375f"/></svg>`],
+  ['Settings','linear-gradient(#d1d1d6,#8e8e93)',`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="#3a3a3c" stroke-width="3" stroke-dasharray="2.4 1.5"/><circle cx="12" cy="12" r="5" fill="none" stroke="#3a3a3c" stroke-width="1.6"/><circle cx="12" cy="12" r="1.8" fill="#3a3a3c"/></svg>`],
+];
+document.getElementById('homeGrid').innerHTML =
+  HOME.map(([n,bg,g]) => `<div class="hi"><div class="ic" style="background:${bg}">${g}</div>${n}</div>`).join('') +
+  `<div class="hi tappable" id="newIcon"><div class="ic"><div class="lg">${LOGO}</div></div>Cluster</div>`;
+const DOCK = [
+  ['linear-gradient(#6ee96e,#1fc93b)',`<svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" fill="#fff"/></svg>`],
+  ['linear-gradient(#5ac8fa,#1a82fb)',`<svg viewBox="0 0 24 24" ${W}><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/></svg>`],
+  ['linear-gradient(#6ee96e,#1fc93b)',`<svg viewBox="0 0 24 24"><path d="M12 4c-4.7 0-8.5 3.1-8.5 7 0 2.2 1.2 4.2 3.2 5.5L6 20l4-2c.6.1 1.3.2 2 .2 4.7 0 8.5-3.1 8.5-7S16.7 4 12 4z" fill="#fff"/></svg>`],
+  ['linear-gradient(#5ac8fa,#1a82fb)',`<svg viewBox="0 0 24 24" ${W}><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="m4 7 8 6 8-6"/></svg>`],
+];
+document.getElementById('dock').innerHTML = DOCK.map(([bg,g]) => `<div class="ic" style="background:${bg}">${g}</div>`).join('');
+
+/* ---------- Narration script ---------- */
+const DOTS = '<span class="chip">•••</span>';
+const SHARE = `<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I.share}</svg></span>`;
+const FLOWS = {
+  safari: [
+    {stage:'page', glow:'#sfAddr', title:'Open Cluster in <b>Safari</b>',
+     text:'Go to the <em>Cluster</em> web address your team uses.',
+     say:'Open Cluster in Safari.'},
+    {stage:'page', tap:'#sfMore', after:'menu', title:`Tap the ${DOTS} button`,
+     text:'You’ll find it to the right of the address bar at the bottom of the screen.',
+     say:'Tap the three dots button, to the right of the address bar at the bottom of the screen.'},
+    {stage:'menu', tap:'#sfMenuShare', after:'share', title:'Tap <span class="chip">Share</span>',
+     text:'It’s the first option in the menu that pops up.'},
+    {stage:'share', swipe:true, after:'shareScrolled', title:'Swipe up on the share sheet',
+     text:'Scroll down past your contacts and apps to reveal the list of actions.'},
+    {stage:'shareScrolled', tap:'#a2hsRow', after:'addSheet', title:'Tap <span class="chip">Add to Home Screen</span>',
+     text:'Look for the square icon with a <b>+</b> inside it.'},
+    {stage:'addSheet', point:'#webAppRow', title:'Keep <span class="chip">Open as Web App</span> on',
+     text:'It launches full‑screen like a real app. You can also rename the icon here.',
+     say:'Keep Open as Web App switched on, so it launches full screen like a real app. You can also rename the icon here.'},
+    {stage:'addSheet', tap:'#addBtn', after:'home', title:'Tap <span class="chip">Add</span>',
+     text:'It’s in the top‑right corner of the sheet.'},
+    {stage:'home', tap:'#newIcon', after:'standalone', title:'Added to your Home Screen',
+     text:'Cluster sits alongside your other apps. Tap it to open.',
+     say:'It’s on your Home Screen! The new icon sits alongside your other apps. Tap it to open.'},
+    {stage:'standalone', final:true, title:'Opens just like an app 🎉',
+     text:'Full‑screen with no address bar, and its own spot in the app switcher.',
+     say:'And that’s it. It opens full screen, just like an app.'},
+  ],
+  chrome: [
+    {stage:'page', glow:'.omnibox', title:'Open Cluster in <b>Chrome</b>',
+     text:'Go to the Cluster web address. Chrome needs <em>iOS 16.4 or later</em> for this.',
+     say:'Open Cluster in Chrome. Chrome needs iOS 16.4 or later for this.'},
+    {stage:'page', tap:'#chShare', after:'share', title:`Tap the Share icon ${SHARE}`,
+     text:'It’s on the right side of the address bar at the top of the screen.',
+     say:'Tap the share icon, on the right side of the address bar at the top of the screen.'},
+    {stage:'share', swipe:true, after:'shareScrolled', title:'Swipe up on the share sheet',
+     text:'Scroll down past your contacts and apps to reveal the list of actions.'},
+    {stage:'shareScrolled', tap:'#a2hsRow', after:'addSheet', title:'Tap <span class="chip">Add to Home Screen</span>',
+     text:'Look for the square icon with a <b>+</b> inside it.'},
+    {stage:'addSheet', point:'#webAppRow', title:'Check the name and options',
+     text:'Rename the icon if you like. If you see <b>Open as Web App</b>, leave it on.',
+     say:'Check the name. Rename the icon if you like, and if you see Open as Web App, leave it on.'},
+    {stage:'addSheet', tap:'#addBtn', after:'home', title:'Tap <span class="chip">Add</span>',
+     text:'It’s in the top‑right corner of the sheet.'},
+    {stage:'home', tap:'#newIcon', after:'standalone', title:'Added to your Home Screen',
+     text:'Cluster sits alongside your other apps. Tap it to open.',
+     say:'It’s on your Home Screen! Tap the new icon to open it.'},
+    {stage:'standalone', final:true, title:'Opens just like an app 🎉',
+     text:'Full‑screen with no address bar, one tap from your Home Screen.',
+     say:'And that’s it. One tap from your Home Screen and it opens like an app.'},
+  ],
+};
+
+/* ---------- Engine ---------- */
+const $ = (s) => document.querySelector(s);
+const screen = $('#screen'), finger = $('#finger'), phone = $('#phone'), wrap = $('#phoneWrap'), stageEl = $('#stage');
+const IN_BROWSER = ['page','menu','share','shareScrolled','addSheet'];
+let browser = 'safari', idx = 0, playing = true, token = 0, scale = 1, voiceOn = false, speechP = Promise.resolve();
+const flow = () => FLOWS[browser];
+
+function fit(){
+  const r = stageEl.getBoundingClientRect();
+  const side = r.width < 700 ? 100 : 130;
+  scale = Math.min((r.width - side) / 414, (r.height - 6) / 868, 1.05);
+  scale = Math.max(scale, .3);
+  phone.style.transform = `scale(${scale})`;
+  wrap.style.width = 414 * scale + 'px'; stageEl.style.setProperty('--pw', 414*scale + 'px');
+  wrap.style.height = 868 * scale + 'px';
+}
+window.addEventListener('resize', fit);
+
+function setStage(st){
+  if (st === 'standalone'){
+    const p = centerOf($('#newIcon .ic'));
+    $('#site').style.transformOrigin = `${p.x}px ${p.y}px`;
+  }
+  screen.className = `screen b-${browser} s-${st}` + (IN_BROWSER.includes(st) ? ' in-browser' : '');
+}
+function centerOf(el){
+  const r = el.getBoundingClientRect(), s = screen.getBoundingClientRect();
+  return { x:(r.left + r.width/2 - s.left)/scale, y:(r.top + r.height/2 - s.top)/scale, h:r.height/scale };
+}
+function moveFinger(x, y){ finger.style.left = x + 'px'; finger.style.top = y + 'px'; }
+function fingerTo(el){ const p = centerOf(el); moveFinger(p.x, p.y); finger.classList.add('show'); }
+function hideFinger(){ finger.classList.remove('show','hover'); }
+function clearGlow(){ document.querySelectorAll('.glow').forEach(e => e.classList.remove('glow')); }
+
+function sleep(ms, t){ return new Promise((res, rej) => setTimeout(() => t === token ? res() : rej('cancel'), ms)); }
+const strip = (h) => h.replace(/<[^>]+>/g,'').replace('•••','three dots');
+function speak(s){
+  if (!voiceOn || !('speechSynthesis' in window)){ speechP = Promise.resolve(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(s.say || strip(s.title) + '. ' + strip(s.text));
+  u.rate = 1.03;
+  speechP = new Promise(r => { u.onend = r; u.onerror = r; setTimeout(r, 10000); });
+  speechSynthesis.speak(u);
+}
+async function waitSpeech(t){ await speechP; if (t !== token) throw 'cancel'; }
+
+function renderNarration(i){
+  const s = flow()[i];
+  $('#num').firstChild.nodeValue = i+1; $('#of').textContent = `of ${flow().length}`;
+  $('#narTitle').innerHTML = s.title;
+  $('#narText').innerHTML = s.text;
+  const b = $('#narBody'); b.classList.remove('swap'); void b.offsetWidth; b.classList.add('swap');
+  [...$('#progress').children].forEach((el,k) => { el.className = k < i ? 'done' : k === i ? 'cur' : ''; });
+  $('#prevBtn').disabled = i === 0;
+  $('#nextBtn').disabled = i === flow().length - 1;
+}
+function buildProgress(){
+  $('#progress').innerHTML = flow().map((_,k) => `<button aria-label="Go to step ${k+1}"></button>`).join('');
+  [...$('#progress').children].forEach((el,k) => el.onclick = () => goTo(k));
+}
+
+/* Show a step's starting state (used when paused / jumping) */
+function enterStep(i, still){
+  const s = flow()[i];
+  idx = i;
+  clearGlow();
+  finger.classList.remove('hover','swipe','tap');
+  setStage(s.stage);
+  renderNarration(i);
+  speak(s);
+  if (still){
+    setTimeout(() => {
+      if (idx !== i) return;
+      const target = s.tap || s.point;
+      if (target){ fingerTo($(target)); finger.classList.add('hover'); if (s.point) $(target).classList.add('glow'); }
+      else if (s.swipe){ const p = centerOf($('#sheetArea')); moveFinger(p.x, p.y + 120); finger.classList.add('show','hover'); }
+      else { hideFinger(); if (s.glow) $(s.glow).classList.add('glow'); }
+    }, 650);
+  }
+}
+
+async function doStep(i, t){
+  const s = flow()[i];
+  enterStep(i, false);
+  if (!s.tap && !s.point && !s.swipe) hideFinger();
+  await sleep(1000, t);
+
+  if (s.glow){ $(s.glow).classList.add('glow'); await sleep(2400, t); await waitSpeech(t); clearGlow(); return; }
+  if (s.final){ hideFinger(); await waitSpeech(t); return; }
+
+  if (s.swipe){
+    const a = centerOf($('#sheetArea'));
+    finger.style.transition = 'none'; moveFinger(a.x, a.y + 130); void finger.offsetWidth; finger.style.transition = '';
+    finger.classList.add('show','hover');
+    await waitSpeech(t);
+    await sleep(900, t);
+    finger.classList.remove('hover'); finger.classList.add('swipe','tap');
+    await sleep(120, t);
+    moveFinger(a.x, a.y - 120);
+    setStage(s.after);
+    await sleep(950, t);
+    finger.classList.remove('tap','swipe');
+    await sleep(900, t);
+    return;
+  }
+
+  const target = $(s.tap || s.point);
+  fingerTo(target);
+  await sleep(800, t);
+  finger.classList.add('hover');
+  if (s.point){ target.classList.add('glow'); await sleep(2600, t); await waitSpeech(t); clearGlow(); finger.classList.remove('hover'); await sleep(300, t); return; }
+
+  await waitSpeech(t);
+  await sleep(650, t);
+  finger.classList.remove('hover'); finger.classList.add('tap'); target.classList.add('pressed');
+  await sleep(230, t);
+  finger.classList.remove('tap'); target.classList.remove('pressed');
+  await sleep(120, t);
+  setStage(s.after);
+  if (s.after === 'home' || s.after === 'standalone') setTimeout(() => finger.classList.remove('show'), 250);
+  await sleep(1300, t);
+}
+
+async function run(from){
+  const t = ++token;
+  playing = true; updatePlayBtn();
+  try {
+    for (let i = from; i < flow().length; i++){
+      await doStep(i, t);
+    }
+    playing = false; updatePlayBtn();
+  } catch(e){}
+}
+
+function stop(){ token++; playing = false; updatePlayBtn(); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+function goTo(i){
+  i = Math.max(0, Math.min(flow().length - 1, i));
+  if (playing){ run(i); }
+  else { token++; enterStep(i, true); }
+}
+function updatePlayBtn(){
+  const done = !playing && idx === flow().length - 1;
+  $('#playBtn').innerHTML = playing
+    ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>';
+  $('#playBtn').setAttribute('aria-label', playing ? 'Pause' : (done ? 'Replay' : 'Play'));
+}
+
+function setBrowser(b){
+  browser = b;
+  $('#seg').dataset.active = b;
+  document.querySelectorAll('.seg-btn').forEach(x => { const on = x.dataset.browser === b; x.classList.toggle('active', on); x.setAttribute('aria-selected', on); });
+  buildSheet(b); buildProgress(); hideFinger();
+  run(0);
+}
+
+/* ---------- Controls ---------- */
+$('#playBtn').onclick = () => {
+  if (playing) { stop(); enterStep(idx, true); }
+  else run(idx === flow().length - 1 ? 0 : idx);
+};
+$('#replayBtn').onclick = () => { hideFinger(); run(0); };
+$('#prevBtn').onclick = () => goTo(idx - 1);
+$('#nextBtn').onclick = () => goTo(idx + 1);
+document.querySelectorAll('.seg-btn').forEach(b => b.onclick = () => { if (b.dataset.browser !== browser) { stop(); setBrowser(b.dataset.browser); } });
+$('#voiceBtn').onclick = () => {
+  voiceOn = !voiceOn;
+  $('#voiceBtn').classList.toggle('on', voiceOn);
+  $('#vwave').style.opacity = voiceOn ? 1 : .25;
+  if (voiceOn) speak(flow()[idx]); else if ('speechSynthesis' in window) speechSynthesis.cancel();
+};
+$('#vwave').style.opacity = .25;
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(idx + 1);
+  else if (e.key === 'ArrowLeft') goTo(idx - 1);
+  else if (e.key === ' ') { e.preventDefault(); $('#playBtn').click(); }
+});
+/* swipe left/right on the phone to change step */
+let sx = null;
+stageEl.addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true});
+stageEl.addEventListener('touchend', e => {
+  if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+  if (Math.abs(dx) > 50){ if (playing) stop(); goTo(idx + (dx < 0 ? 1 : -1)); }
+});
+
+/* ---------- Start ---------- */
+fit();
+buildSheet('safari'); buildProgress();
+renderNarration(0);
+setTimeout(() => run(0), 500);
+})();
+</script>
+</body>
+</html>
