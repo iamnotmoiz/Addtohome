@@ -77,10 +77,18 @@ button{font:inherit;color:inherit}
 .nav-arrow.prev{left:max(0px,calc(50% - var(--pw,300px)/2 - 66px))}.nav-arrow.next{right:max(0px,calc(50% - var(--pw,300px)/2 - 66px))}
 .nav-arrow:disabled{opacity:.25;cursor:default}
 
+.top{flex-wrap:wrap}
+.ver{flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.ver[hidden]{display:none}
+.ver-opts{display:flex;gap:6px}
+.ver-btn{border:1.5px solid rgba(28,42,36,.3);background:transparent;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .2s,border-color .2s}
+.ver-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.ver-btn.active{border-color:var(--ink);background:var(--ink);color:var(--paper)}
 .hint-foot{display:none;font-size:13.5px;line-height:1.55;color:var(--ink-2);max-width:40ch}
 
 @media (max-width:380px){.num{font-size:56px}.nar-body h2{font-size:20px}.seg-btn{padding:7px 12px}}
 @media (min-width:900px){
+  .ver{flex-basis:auto;flex-direction:column;align-items:flex-start}
   .app{display:grid;grid-template-columns:minmax(360px,460px) 1fr;grid-template-rows:auto 1fr auto;column-gap:56px;padding:34px 40px}
   .top{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start;gap:28px}
   .wordmark{font-size:17px}
@@ -172,7 +180,7 @@ button{font:inherit;color:inherit}
 .cl-k{font-size:10.5px;color:#a3abbd;display:flex;align-items:center;gap:6px}
 .cl-k i{width:7px;height:7px;border-radius:50%}
 .cl-v{font-size:19px;font-weight:800;letter-spacing:-.03em;margin-top:8px}
-.cl-v.dim{color:#b8bfcf}
+.cl-v.muted{color:#b8bfcf}
 .cl-s{font-size:9.5px;color:#8a93a8;margin-top:6px}
 .cl-filters{display:flex;gap:16px;margin-top:20px;font-size:11.5px;font-weight:600;color:#8a93a8;white-space:nowrap}
 .cl-filters span{padding:7px 12px;border-radius:16px}
@@ -204,7 +212,17 @@ button{font:inherit;color:inherit}
 .dots{display:flex;gap:4px}.dots i{width:5px;height:5px;border-radius:50%;background:#111}
 
 .menu{position:absolute;right:12px;bottom:92px;width:252px;border-radius:28px;padding:8px;z-index:30;opacity:0;transform:scale(.4);transform-origin:calc(100% - 26px) 100%;transition:opacity .25s,transform .4s cubic-bezier(.3,1.3,.5,1);pointer-events:none;background:rgba(250,250,252,.92)}
-.s-menu .menu{opacity:1;transform:none}
+.s-menu #sfMenu{opacity:1;transform:none}
+.menu.glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(249,249,251,.97)}
+.pagemenu{left:12px;right:auto;width:262px;transform-origin:30px 100%}
+.s-pmenu #sfPageMenu{opacity:1;transform:none}
+.sf-page{display:grid;place-items:center;width:34px;height:34px;margin-left:-8px;border-radius:50%;flex:none}
+.sf-page svg{width:19px;height:19px}
+.v27 .pg26,.v26 .pg27,.v27 .r26,.v26 .r27{display:none}
+.mi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px 2px 8px;border-bottom:.5px solid rgba(0,0,0,.08);margin-bottom:2px}
+.mi-tile{height:58px;border-radius:16px;background:rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11.5px;color:#111}
+.mi-tile svg{width:21px;height:21px;stroke:#111;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mi-tile.pressed{transform:none;opacity:1;background:rgba(0,0,0,.14)}
 .mi{display:flex;align-items:center;justify-content:space-between;height:46px;padding:0 14px;font-size:16.5px;color:#111;border-radius:14px}
 .mi svg{width:21px;height:21px;stroke:#111;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mi + .mi{border-top:.5px solid rgba(0,0,0,.08)}
@@ -225,7 +243,7 @@ button{font:inherit;color:inherit}
 
 /* ---- Dim ---- */
 .dim{position:absolute;inset:0;background:rgba(0,0,0,.32);opacity:0;transition:opacity .4s;z-index:25;pointer-events:none}
-.s-menu .dim{opacity:.25}
+.s-menu .dim,.s-pmenu .dim{opacity:.25}
 .s-share .dim,.s-shareScrolled .dim,.s-addSheet .dim{opacity:1}
 
 /* ---- Share sheet ---- */
@@ -343,6 +361,13 @@ button{font:inherit;color:inherit}
       <button class="seg-btn active" data-browser="safari" role="tab" aria-selected="true">Safari</button>
       <button class="seg-btn" data-browser="chrome" role="tab" aria-selected="false">Chrome</button>
     </div>
+    <div class="ver" id="ver" role="group" aria-label="Which Safari menu button do you see?">
+      <span>Your Safari shows</span>
+      <div class="ver-opts">
+        <button class="ver-btn active" data-ver="27" title="iOS 27 and later"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>on the left</button>
+        <button class="ver-btn" data-ver="26" title="iOS 26"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/></svg>on the right</button>
+      </div>
+    </div>
   </header>
 
   <section class="narration" aria-live="polite">
@@ -363,13 +388,13 @@ button{font:inherit;color:inherit}
     </div>
   </section>
 
-  <p class="hint-foot">These are the iOS 26 steps. On iOS 18 and earlier, Safari's Share button sits right in the bottom toolbar, so you can skip the ••• menu. Chrome needs iOS 16.4 or later. Use the arrow keys or swipe across the phone to move between steps.</p>
+  <p class="hint-foot">Newer iPhones (iOS 27) have a ☰ Page menu on the left of Safari's address bar; iOS 26 has a ••• button on the right. Pick the one you see above. On iOS 18 and earlier, the Share button sits right in the bottom toolbar. Chrome needs iOS 16.4 or later. Use the arrow keys or swipe across the phone to move between steps.</p>
 
   <main class="stage" id="stage">
     <button class="nav-arrow prev" id="prevBtn" aria-label="Previous step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
     <div class="phone-wrap" id="phoneWrap">
       <div class="phone" id="phone">
-        <div class="screen b-safari s-page in-browser" id="screen">
+        <div class="screen b-safari v27 s-page in-browser" id="screen">
           <div class="island"></div>
           <div class="statusbar">
             <span class="time">9:41</span>
@@ -432,7 +457,7 @@ button{font:inherit;color:inherit}
                   <div class="cl-segs"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
                   <div class="cl-cols">
                     <div><div class="cl-k"><i style="background:#f5c242"></i>Will lose next month</div><div class="cl-v">£400</div><div class="cl-s">16 · 25 Dec – 24 Jan</div></div>
-                    <div><div class="cl-k"><i style="background:#6b7590"></i>Lost last month</div><div class="cl-v dim">£2,905</div><div class="cl-s">134 · 25 Oct – 24 Nov</div></div>
+                    <div><div class="cl-k"><i style="background:#6b7590"></i>Lost last month</div><div class="cl-v muted">£2,905</div><div class="cl-s">134 · 25 Oct – 24 Nov</div></div>
                   </div>
                 </div>
                 <div class="cl-filters"><span class="on">Losing this month <i>22</i></span><span>Could earn more <i class="g">0</i></span><span>Added today</span></div>
@@ -468,16 +493,21 @@ button{font:inherit;color:inherit}
           <div class="sf-bottom">
             <div class="sf-circle glass"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></div>
             <div class="sf-addr glass" id="sfAddr">
-              <svg viewBox="0 0 24 24" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+              <span class="sf-page tappable" id="sfPageBtn">
+                <svg class="pg26" viewBox="0 0 24 24" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+                <svg class="pg27" viewBox="0 0 24 24" stroke-linecap="round"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg>
+              </span>
               <span class="u app-url"></span>
               <svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
             </div>
-            <div class="sf-circle glass tappable" id="sfMore"><span class="dots"><i></i><i></i><i></i></span></div>
+            <div class="sf-circle glass tappable r26" id="sfMore"><span class="dots"><i></i><i></i><i></i></span></div>
+            <div class="sf-circle glass r27" id="sfTabs"><svg viewBox="0 0 24 24"><rect x="4" y="8" width="12" height="12" rx="3"/><path d="M8 5h9a3 3 0 0 1 3 3v9"/></svg></div>
           </div>
 
           <div class="dim"></div>
 
           <div class="menu glass" id="sfMenu"></div>
+          <div class="menu pagemenu glass" id="sfPageMenu"></div>
 
           <!-- Share sheet -->
           <div class="sheet" id="sheet">
@@ -560,6 +590,11 @@ const I = {
 const svg = (k) => `<svg viewBox="0 0 24 24">${I[k]}</svg>`;
 
 /* Safari ••• menu */
+const PAGE_TILES = [['Share','share',1],['Bookmark','book'],['Find','search']];
+const PAGE_MENU = [['Page Zoom','<path d="M4 18 8.5 6h1L14 18M5.5 14h6"/><path d="M16 14h4M18 12v4"/>'],['Show Reader','<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>'],['Hide Toolbar','<path d="M4 12h16M12 4v16" stroke-dasharray="2 2"/>'],['Request Desktop Website','<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/>'],['Website Settings','<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>'],['Customize Menu','<path d="M5 7h10M5 17h4M13 17h6"/><circle cx="17" cy="7" r="2"/><circle cx="11" cy="17" r="2"/>']];
+document.getElementById('sfPageMenu').innerHTML =
+  `<div class="mi-row">${PAGE_TILES.map(([t,ic,id]) => `<div class="mi-tile tappable"${id?' id="sfPageShare"':''}>${svg(ic)}<span>${t}</span></div>`).join('')}</div>` +
+  PAGE_MENU.map(([t,g]) => `<div class="mi"><span>${t}</span><svg viewBox="0 0 24 24">${g}</svg></div>`).join('');
 const MENU = [['Share','share',true],['Add Bookmark','book'],['Add to Favorites','star'],['Add to Reading List','glasses'],['Find on Page','search'],['New Tab','plus'],['New Private Tab','hand']];
 document.getElementById('sfMenu').innerHTML = MENU.map(([t,ic,id]) =>
   `<div class="mi tappable"${id?' id="sfMenuShare"':''}><span>${t}</span>${svg(ic)}</div>`).join('');
@@ -627,11 +662,37 @@ document.getElementById('dock').innerHTML = DOCK.map(([bg,g]) => `<div class="ic
 
 /* ---------- Narration script ---------- */
 const DOTS = '<span class="chip">•••</span>';
+const LINES = '<span class="chip">☰</span>';
 const SHARE = `<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I.share}</svg></span>`;
 const FLOWS = {
-  safari: [
+  safari27: [
     {stage:'page', glow:'#sfAddr', title:'Open Cluster in <b>Safari</b>',
-     text:'Go to the <em>Cluster</em> web address your team uses.',
+     text:'Go to the <em>Cluster</em> web address. These steps are for Safari with a <b>☰</b> button in the address bar.',
+     say:'Open Cluster in Safari.'},
+    {stage:'page', tap:'#sfPageBtn', after:'pmenu', title:`Tap the ${LINES} button`,
+     text:'It’s at the left end of the address bar, at the bottom of the screen.',
+     say:'Tap the menu button with three lines, at the left end of the address bar.'},
+    {stage:'pmenu', tap:'#sfPageShare', after:'share', title:'Tap <span class="chip">Share</span>',
+     text:'It’s at the top of the menu. Pressing and holding the address bar works too.'},
+    {stage:'share', swipe:true, after:'shareScrolled', title:'Swipe up on the share sheet',
+     text:'Scroll down past your contacts and apps to reveal the list of actions.'},
+    {stage:'shareScrolled', tap:'#a2hsRow', after:'addSheet', title:'Tap <span class="chip">Add to Home Screen</span>',
+     text:'Look for the square icon with a <b>+</b> inside it.'},
+    {stage:'addSheet', point:'#webAppRow', title:'Keep <span class="chip">Open as Web App</span> on',
+     text:'It launches full‑screen like a real app. You can also rename the icon here.',
+     say:'Keep Open as Web App switched on, so it launches full screen like a real app. You can also rename the icon here.'},
+    {stage:'addSheet', tap:'#addBtn', after:'home', title:'Tap <span class="chip">Add</span>',
+     text:'It’s in the top‑right corner of the sheet.'},
+    {stage:'home', tap:'#newIcon', after:'standalone', title:'Added to your Home Screen',
+     text:'Cluster sits alongside your other apps. Tap it to open.',
+     say:'It’s on your Home Screen! The new icon sits alongside your other apps. Tap it to open.'},
+    {stage:'standalone', final:true, title:'Opens just like an app 🎉',
+     text:'Full‑screen with no address bar, and its own spot in the app switcher.',
+     say:'And that’s it. It opens full screen, just like an app.'},
+  ],
+  safari26: [
+    {stage:'page', glow:'#sfAddr', title:'Open Cluster in <b>Safari</b>',
+     text:'Go to the <em>Cluster</em> web address. These steps are for Safari with a <b>•••</b> button on the right.',
      say:'Open Cluster in Safari.'},
     {stage:'page', tap:'#sfMore', after:'menu', title:`Tap the ${DOTS} button`,
      text:'You’ll find it to the right of the address bar at the bottom of the screen.',
@@ -682,9 +743,9 @@ const FLOWS = {
 /* ---------- Engine ---------- */
 const $ = (s) => document.querySelector(s);
 const screen = $('#screen'), finger = $('#finger'), phone = $('#phone'), wrap = $('#phoneWrap'), stageEl = $('#stage');
-const IN_BROWSER = ['page','menu','share','shareScrolled','addSheet'];
-let browser = 'safari', idx = 0, playing = true, token = 0, scale = 1, voiceOn = false, speechP = Promise.resolve();
-const flow = () => FLOWS[browser];
+const IN_BROWSER = ['page','menu','pmenu','share','shareScrolled','addSheet'];
+let browser = 'safari', ver = '27', idx = 0, playing = true, token = 0, scale = 1, voiceOn = false, speechP = Promise.resolve();
+const flow = () => FLOWS[browser === 'safari' ? 'safari' + ver : 'chrome'];
 
 function fit(){
   const r = stageEl.getBoundingClientRect();
@@ -702,7 +763,7 @@ function setStage(st){
     const p = centerOf($('#newIcon .ic'));
     $('#site').style.transformOrigin = `${p.x}px ${p.y}px`;
   }
-  screen.className = `screen b-${browser} s-${st}` + (IN_BROWSER.includes(st) ? ' in-browser' : '');
+  screen.className = `screen b-${browser} v${ver} s-${st}` + (IN_BROWSER.includes(st) ? ' in-browser' : '');
 }
 function centerOf(el){
   const r = el.getBoundingClientRect(), s = screen.getBoundingClientRect();
@@ -831,7 +892,15 @@ function setBrowser(b){
   browser = b;
   $('#seg').dataset.active = b;
   document.querySelectorAll('.seg-btn').forEach(x => { const on = x.dataset.browser === b; x.classList.toggle('active', on); x.setAttribute('aria-selected', on); });
+  $('#ver').hidden = b !== 'safari';
+  fit();
   buildSheet(b); buildProgress(); hideFinger();
+  run(0);
+}
+function setVer(v){
+  ver = v;
+  document.querySelectorAll('.ver-btn').forEach(x => x.classList.toggle('active', x.dataset.ver === v));
+  stop(); buildProgress(); hideFinger();
   run(0);
 }
 
@@ -843,6 +912,7 @@ $('#playBtn').onclick = () => {
 $('#replayBtn').onclick = () => { hideFinger(); run(0); };
 $('#prevBtn').onclick = () => goTo(idx - 1);
 $('#nextBtn').onclick = () => goTo(idx + 1);
+document.querySelectorAll('.ver-btn').forEach(b => b.onclick = () => { if (b.dataset.ver !== ver) setVer(b.dataset.ver); });
 document.querySelectorAll('.seg-btn').forEach(b => b.onclick = () => { if (b.dataset.browser !== browser) { stop(); setBrowser(b.dataset.browser); } });
 $('#voiceBtn').onclick = () => {
   voiceOn = !voiceOn;
